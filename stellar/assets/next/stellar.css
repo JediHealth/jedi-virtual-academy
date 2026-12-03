@@ -1,0 +1,30 @@
+#title {
+  background-image: linear-gradient(90deg,#071822e6 0%,#091721b0 34%,#101b2015 69%),
+    linear-gradient(0deg,#09141cce 0%,transparent 34%), url("art/stellar/arrival.webp");
+}
+#title .word { color: #f0f7f6; text-shadow: 0 4px 28px #021017d0; }
+.arrival-brand, .arrival-en { color: #c5e4df; }
+.arrival-brand-line { background: #add9cb9c; }
+.seal { border-color: #a2d1c5bd; }
+.seal svg { stroke: #c8e8d8; }
+#title .fine { color: #d3dedb; }
+#choose {
+  background-image: linear-gradient(0deg,#08121dec 0%,#0e1e2bb3 62%,#182c3a99 100%),
+    url("art/stellar/arrival.webp");
+}
+.path { background: radial-gradient(ellipse at 50% 30%,#405d7691,#10202ced 75%); }
+.path.on { background: radial-gradient(ellipse at 50% 28%,#356464c4,#132736f5 76%); }
+#tools .ico { background: #102531ed; border-color: #aac9cba5; }
+#guide { background: #122b35ed; border-color: #759ba5ac; }
+#place { color: #e1f4ed; border-left-color: #a8d8d0; }
+#dlg .box { background: #132733f5; border-color: #9bcccea1; }
+#dlg .sage { background: radial-gradient(ellipse,#78a6ae,#142632); }
+.hall-path { background-image: linear-gradient(0deg,#0a1924 7%,#0b202471 66%,#10232b38),
+  url(art/stellar/rehab-interior.webp); }
+
+@media (max-width: 650px) {
+  #title {
+    background-image: linear-gradient(0deg,#07131beb 0%,#091722bb 42%,#0b162616 77%),
+      url("art/stellar/arrival.webp");
+  }
+}
