@@ -5,7 +5,7 @@ const AcademyProgram=(()=>{
   const sides=new Map([['','未指定'],['left','左侧'],['right','右侧'],['both','双侧']]);
   const frequencies=new Map([['','未指定'],['as-directed','依专业人员安排'],['daily','每日'],['alternate','隔日'],['weekly','每周']]);
   const fields=new Set(['id','sets','reps','seconds','side','frequency']);
-  const isLocal=()=>['127.0.0.1','localhost','[::1]'].includes(location.hostname);
+  const isLocal=()=>false;
   const eligibility=action=>!!action&&!action.guided&&(action.reviewed||isLocal());
 
   function integer(value,max){

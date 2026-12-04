@@ -29,7 +29,7 @@ function create(canvas,motion,opts){
   const g=canvas.getContext('2d');let W=0,H=0,dpr=1,off=null;
   const st={vid:null,v:null,tau:0,playing:true,speed:1,raf:0,last:0,loops:0,dead:false};
   function fit(){const r=canvas.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);W=r.width||320;H=r.height||350;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)}
-  function setVariant(id){st.vid=id;st.v=motion.variants[id];st.tau=0;st.loops=0;st.playing=true;render();opts.onState&&opts.onState(st)}
+  function setVariant(id){st.vid=id;st.v=motion.variants[id];st.tau=0;st.loops=0;st.playing=opts.autoplay!==false;render();opts.onState&&opts.onState(st)}
   function render(){
     if(!W)fit();const v=st.v,fr=v.frame||motion.frame,s=sample(v,st.tau),sc=fr.sc*(W/320);
     g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);

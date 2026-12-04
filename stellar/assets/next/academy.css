@@ -328,3 +328,43 @@ body.talk #stick { visibility: hidden; }
   .move-label { padding: 7px; }
   .move-label b { font-size: .94rem; }
 }
+
+/* The same compact lesson layout serves the two campus art editions. */
+.exercise-lesson { color: #e7eee8; }
+.exercise-lesson .lesson-purpose { margin: 2px 0 9px; }
+.exercise-lesson h3 { margin: 14px 0 5px; font: 700 1.05rem/1.35 var(--serif); color: #f0d8a1; }
+.exercise-lesson .lesson-cues { margin: 0; line-height: 1.55; }
+.exercise-lesson .lesson-cues li { padding-inline-start: 4px; margin-bottom: 3px; }
+.exercise-lesson .lesson-cues li::marker { color: #e2cf9c; }
+#pbody .exercise-lesson .lesson-guidance { color: #f0d6a9; font-size: .86rem; margin: 0 0 8px; }
+#panel .exercise-lesson #figure { aspect-ratio: 606 / 314; max-height: min(44vh, 340px); }
+.exercise-lesson .motion-controls {
+  grid-template-columns: auto auto 1fr auto; gap: 6px 9px; margin: 7px 0;
+}
+.exercise-lesson .motion-controls input[type=range] { grid-row: 1; grid-column: 3; margin: 0; }
+.exercise-lesson .motion-speed { grid-column: 4; white-space: nowrap; }
+.exercise-lesson .motion-controls .btn { min-height: 44px; }
+.exercise-lesson .lesson-safety { margin: 9px 0 2px; padding: 6px 9px; }
+#pbody .exercise-lesson .lesson-safety p { line-height: 1.45; margin: 3px 0; }
+#pbody .exercise-lesson .lesson-parameters {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px 12px;
+  margin: 8px 0 0; color: #bdceca; font-size: .84rem;
+}
+#watch-status { color: #a9ddd1; }
+.lesson-still { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top: 7px; }
+.lesson-still span { color: #b9d4cd; font-size:.87rem; }
+.lesson-still .btn { min-height: 44px; }
+.lesson-units { display:grid; gap:8px; }
+.lesson-units .lesson-row small { margin-top:2px; }
+.lesson-professional { margin-top: 12px; }
+#pbody .neck-lesson .rctl { margin: 7px 0; }
+#pbody .neck-lesson .rstage canvas { height: clamp(170px, 37vh, 319px); }
+#pbody .neck-lesson .chips:empty, #pbody .neck-lesson #rfix:empty { display: none; }
+#pbody .neck-lesson [hidden] { display: none; }
+@media (max-width: 410px) {
+  .exercise-lesson .motion-controls .btn { padding-inline: 7px; }
+  .exercise-lesson .motion-controls { column-gap: 5px; }
+  .exercise-lesson .motion-speed { gap:3px; }
+  .exercise-lesson .motion-speed select { padding-inline:3px; }
+  .exercise-lesson .lesson-cues { font-size:.95rem; }
+}

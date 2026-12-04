@@ -5,11 +5,13 @@ const AcademyUI=(()=>{
   const lumbar=RehabCatalog.regions.find(region=>region.id==='lumbar');
   const watchKey='academy_b_academy_v2_watched';
   const rehearsalKey='academy_b_academy_v2_rehearsal';
+  const allLessons=new Map(exercises.flatMap(course=>(course.units??[course]).map(action=>[action.id,{course,action}])));
   let watched;
   try{
     const data=JSON.parse(localStorage.getItem(watchKey)||'[]');
-    watched=new Set(Array.isArray(data)?data.filter(id=>registry.has(id)):[]);
+    watched=new Set(Array.isArray(data)?data.filter(id=>(registry.has(id)||allLessons.has(id))):[]);
   }catch(_){watched=new Set()}
+  let professionalMode=false;
   let draft=[{id:'bridge',sets:'',reps:'',seconds:'',side:'',frequency:''}];
   const stop='请观察活动前后腿痛和麻木的变化。'+LumbarLibrary.stopCriteria;
   const urgent=LumbarScreen.urgent;
@@ -21,19 +23,19 @@ const AcademyUI=(()=>{
     const element=$('#pbody').querySelector(selector);
     if(element)element.addEventListener(type,handler);
   }
-  function see(action){
+  function see(action,reward=true){
     if(watched.has(action.id))return;
     watched.add(action.id);
     try{localStorage.setItem(watchKey,JSON.stringify([...watched]))}catch(_){}
-    if(S.started)addXP(5,'观摩动作');
+    if(reward&&S.started)addXP(5,'观摩动作');
   }
   function quick(){
     const today=S.lastQuiet===quietDay();
     panel('修习入口','Practice',
       '<p class="lead">从一次静息修习开始，或直接找到要看的动作。</p><div class="next-links">'+
-      button(today?'今日已完成 · 再次静息':'今日修习 · 静心呼吸','quiet','')+button('运动康复馆','courses')+button('我的康复训练','program')+'</div>');
+      button(today?'今日已完成 · 再次静息':'今日修习 · 静心呼吸','quiet','')+button('运动复健馆','courses')+button('我的复健训练','program')+'</div>');
     event('#quiet',breathing);
-    event('#courses',enterRehab);
+    event('#courses',()=>{professionalMode=false;enterRehab()});
     event('#program',programBuilder);
   }
 
@@ -41,19 +43,19 @@ const AcademyUI=(()=>{
     panel('专业训练学院','Jedi Professional Academy',
       '<p class="lead">从身体结构、动作控制和专业示范进入原有修习。</p>'+
       '<div class="next-links">'+button('脊骨神经殿堂','pro-spine','')+button('动作控制试炼','pro-game')+
-      button('绝地运动康复馆','pro-library')+'</div>'+
+      button('绝地运动复健馆','pro-library')+'</div>'+
       note('JKS 专业新课将在审定后逐步开放。'));
     event('#pro-spine',hall);
     event('#pro-game',training);
-    event('#pro-library',enterRehab);
+    event('#pro-library',()=>{professionalMode=true;enterRehab()});
   }
 
   function rehabHome(){
-    panel('绝地运动康复馆','Movement Rehabilitation Hall',
+    panel('绝地运动复健馆','Movement Rehabilitation Hall',
       '<div class="hall-paths">'+
       '<button class="hall-path" id="nav-symptoms"><b>症状导航</b><small>根据身体不适查找相关运动方法</small></button>'+
-      '<button class="hall-path" id="nav-body"><b>部位导航</b><small>根据身体部位浏览康复运动</small></button></div>'+
-      '<div class="hall-training">'+button('我的康复训练','hall-training')+'</div>',closePanel);
+      '<button class="hall-path" id="nav-body"><b>部位导航</b><small>根据身体部位浏览复健运动</small></button></div>'+
+      '<div class="hall-training">'+button('我的复健训练','hall-training')+'</div>',closePanel);
     event('#nav-symptoms',symptomHome);event('#nav-body',bodyHome);
     event('#hall-training',()=>programBuilder(rehabHome));
   }
@@ -95,7 +97,7 @@ const AcademyUI=(()=>{
     panel('部位导航','Body Regions',
       '<div class="body-nav"><div class="body-figure"><canvas id="body-figure" width="300" height="380" role="img" aria-label="人体站姿示意"></canvas></div>'+
       '<div class="rgrid rehab-regions">'+RehabCatalog.regions.map(region=>{
-        const label=region.name.replace(/康复$/,'');
+        const label=region.name;
         const content='<b>'+safe(label)+'</b><small>'+safe(region.en)+'</small>';
         return region.categories?
           '<button type="button" class="card rreg rehab-region" data-r="'+region.id+'">'+content+'</button>':
@@ -128,19 +130,15 @@ const AcademyUI=(()=>{
       (action.guided?'<span class="move-guided">需专业指导</span>':'')+'</span></button>').join('')+'</div>';
   }
 
-  const featuredFrames={prone:[.56,0],cat:[.32,0],glide:[.52,0],breath:[0,1],standing:[0,1],
-    'flex-lie':[0,2],'flex-sit':[0,1],'glide-sit':[0,1],tilt:[0,2],rotate:[0,1],bridge:[0,2],
-    plank:[0,1],dead:[0,1],foam:[0,1],figure4:[0,2]};
   function bindCards(region,actions,back){
     for(const action of actions){
       const card=$('[data-ex="'+action.id+'"]');
       const canvas=card.querySelector('canvas');
       if(region.id==='neck')RehabPlayer.thumbnail(canvas,REHAB_MOTIONS[action.id]);
       else{
-        const [phase,stage]=featuredFrames[action.id];
         const ctx=canvas.getContext('2d'),scale=canvas.height/320;
         ctx.setTransform(scale,0,0,scale,(canvas.width-AcademyFigure.width*scale)/2,-24*scale);
-        AcademyFigure.paint(ctx,action.id,phase,stage);
+        AcademyFigure.paint(ctx,action.id,.49,0);
       }
       card.addEventListener('click',()=>showLesson(region,action,back));
     }
@@ -148,102 +146,109 @@ const AcademyUI=(()=>{
 
   function showLesson(region,action,back){
     if(region.id==='neck'){
-      Rehab.exercise(action.id,{onBack:back,onMove:id=>{
+      Rehab.exercise(action.id,{onBack:back,professional:professionalMode,onMove:id=>{
         const category=RehabCatalog.categoryFor(region,id);
         if(category)showLesson(region,REHAB_LIBRARY[id],()=>bodyModule(region,category));
       }});
       return;
     }
-    lesson(action,back);
+    if(action.units){showSeries(action,back);return}
+    lesson(action,action,back);
   }
 
-  function lesson(action,returnTo){
-    const animated=action.animated;
-    panel(action.zh,action.en,
-      '<p class="lesson-purpose">'+action.purpose+'</p>'+
-      (action.guided?'<p class="guided-read"><strong>需专业指导</strong> · 仅供观摩，练习方向与幅度由专业人员确认。</p>':'')+
-      '<div class="motion-stage"><canvas id="figure" aria-label="'+action.zh+'侧面分步示意"></canvas></div>'+
-      '<p id="phase-caption" class="phase-caption" aria-live="off"></p>'+
-      '<div class="lesson-safety"><p>'+stop+'</p><p class="urgent-line">'+urgent+'</p></div>'+
-      '<div class="motion-controls">'+button(animated?'播放示范':'播放分步图解','play','')+button('重播','replay')+
-      '<label class="motion-speed">速度<select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option></select></label>'+
-      '<input type="range" id="seek" min="0" max="1000" value="0" aria-label="演示进度">'+
-      (animated?button('关节定位','anatomy')+button('常见错误','error-mode'):'')+'</div>'+
-      '<div class="lesson-stages">'+action.stages.map((stage,i)=>'<button data-stage="'+i+'" aria-pressed="false">'+stage+'</button>').join('')+'</div>'+
-      '<ul class="lesson-cues">'+action.cues.map(cue=>'<li>'+cue+'</li>').join('')+'</ul>'+
-      note('动作示范、训练次数与时长待 JKS 专业审核。')+
-      '<div class="screen-feedback"><label for="lesson-feedback">学习或练习后，你的症状有什么变化？</label>'+
-      '<select id="lesson-feedback"><option value="">选择你观察到的变化</option>'+
-      Object.entries(LumbarScreen.feedback).map(([id,[label]])=>'<option value="'+id+'">'+label+'</option>').join('')+
-      '</select><p id="feedback-message" role="status" hidden></p></div>'+
-      '<div class="next-links">'+button('已看懂示范','seen',watched.has(action.id)?'ghost':'')+('speechSynthesis'in window?button('朗读要领','read-cues'):'')+'</div>',returnTo);
-    const canvas=$('#figure'), context=canvas.getContext('2d');
-    const stageStarts={glide:[0,.16,.59,.95],prone:[0,.25,.5,.75,.96],cat:[0,.25,.5,.75]};
-    const stops=stageStarts[action.id]??action.stages.map((_,i)=>i/action.stages.length);
-    const example={prone:'错误示例 · 骨盆离开垫面',cat:'错误示例 · 肩手错位并屈肘',glide:'错误示例 · 强拉至末端'};
-    const duration=animated?(action.id==='glide'?12:10):action.stages.length*2;
+  function showSeries(course,back){
+    const units=course.units.filter(unit=>professionalMode||!unit.professionalOnly);
+    const reopen=()=>showSeries(course,back);
+    panel(course.zh,course.en,'<p class="lesson-purpose">'+safe(course.purpose)+'</p>'+
+      '<div class="lesson-units">'+units.map(unit=>
+        '<button type="button" class="lesson-row" data-unit="'+safe(unit.id)+'"><span><b>'+safe(unit.zh)+
+        '</b><small lang="en">'+safe(unit.en)+'</small></span><span class="lesson-status">'+
+        (unit.professionalOnly?'专业待审':unit.still?'体位示意':'看示范')+'</span></button>').join('')+'</div>'+
+      (course.guided?note('需专业指导。请按所需动作分别查看。'):'')+
+      (professionalMode&&course.professionalNote?note(safe(course.professionalNote)):''),
+      back);
+    for(const unit of units)event('[data-unit="'+unit.id+'"]',()=>lesson(unit,course,reopen));
+  }
+
+  function lesson(action,course,returnTo){
+    const guided=action.guided||course.guided;
+    const errorLabels={'prone-press':'错误示例 · 骨盆抬起','prone-elbows':'错误示例 · 骨盆抬起',
+      cat:'错误示例 · 屈肘或支点移位','glide-knee':'错误示例 · 强拉到末端'};
+    const reviewReference=AcademyProgram.isLocal()&&professionalMode&&action.referenceParameters;
+    panel(action.zh,action.en,'<article class="exercise-lesson">'+
+      '<p class="lesson-purpose">'+safe(action.purpose)+'</p>'+
+      (guided?'<p class="lesson-guidance"><strong>需专业指导</strong> · 目前开放示范观摩</p>':'')+
+      '<div class="motion-stage"><canvas id="figure" role="img" aria-label="'+safe(action.zh)+'动作示意"></canvas></div>'+
+      (action.still?
+        '<div class="lesson-still"><span>体位示意</span>'+button('记录学习','seen')+'</div>':
+        '<div class="motion-controls">'+button('播放','play','')+button('重播','replay')+
+        '<label class="motion-speed">速度 <select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option></select></label>'+
+        '<input type="range" id="seek" min="0" max="1000" value="0" aria-label="演示进度"></div>')+
+      '<h3>动作要领</h3><ol class="lesson-cues">'+action.cues.map(cue=>'<li>'+safe(cue)+'</li>').join('')+'</ol>'+
+      '<p class="lesson-parameters">'+safe(action.parameters??'训练次数、组数与时长待专业审核。')+
+      '<span id="watch-status" role="status">'+(watched.has(action.id)?'已记录学习':'')+'</span></p>'+
+      '<aside class="lesson-safety"><p><b>何时停止</b> '+safe(LumbarLibrary.stopCriteria)+'</p>'+
+      '<p class="urgent-line"><b>急症</b> '+safe(urgent)+'</p></aside>'+
+      (professionalMode?'<details class="rehab-extra lesson-professional"><summary>专业观察</summary>'+
+        '<p>示意姿态与幅度待 JKS 专业审核。</p>'+
+        '<div class="next-links">'+button('关节定位','anatomy')+
+        (errorLabels[action.id]?button('常见错误','error-mode'):'')+'</div>'+
+        '<p id="error-label" class="warning" hidden></p>'+
+        (reviewReference?'<p>'+safe(reviewReference)+'</p>':'')+
+        (course.professionalNote?'<p>'+safe(course.professionalNote)+'</p>':'')+
+        '</details>':'')+'</article>',returnTo);
+
+    const canvas=$('#figure'),context=canvas.getContext('2d');
+    const seek=$('#seek'),play=$('#play'),speed=$('#speed');
     let phase=0,playing=false,wrong=false,layer=false,raf=0,previous=null;
-    const play=$('#play'),seek=$('#seek'),caption=$('#phase-caption');
-    const stages=[...document.querySelectorAll('[data-stage]')];
     function render(){
       const size=canvas.getBoundingClientRect();
       const dpr=Math.min(window.devicePixelRatio||1,2);
       const width=Math.max(1,Math.round(size.width*dpr)),height=Math.max(1,Math.round(size.height*dpr));
       if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
-      const narrow=size.width<500;
-      const view=narrow?{x:126,y:24,w:553,h:330}:{x:0,y:0,w:AcademyFigure.width,h:AcademyFigure.height};
+      const upright=['standing','flex-sit','glide-sit-basic','glide-sit-ankle'].includes(action.id);
+      const view={x:116,y:upright?4:24,w:606,h:upright?334:314};
       const scale=Math.min(width/view.w,height/view.h);
-      context.setTransform(1,0,0,1,0,0);context.fillStyle='#1b303a';context.fillRect(0,0,width,height);
+      context.setTransform(1,0,0,1,0,0);
+      context.fillStyle='#1b303a';context.fillRect(0,0,width,height);
       context.setTransform(scale,0,0,scale,(width-view.w*scale)/2-view.x*scale,(height-view.h*scale)/2-view.y*scale);
-      let current=stops.findLastIndex(t=>phase+.00005>=t);
-      if(action.id==='cat'&&phase>=.96)current=2;
-      AcademyFigure.paint(context,action.id,phase,Math.max(0,current),{wrong,layer});
-      const text=wrong?example[action.id]:action.stages[Math.max(0,current)];
-      if(caption.textContent!==text)caption.textContent=text;
-      caption.classList.toggle('warning',wrong);
-      stages.forEach((s,i)=>s.setAttribute('aria-pressed',!wrong&&current===i));
+      AcademyFigure.paint(context,action.id,phase,0,{wrong,layer});
       if(seek)seek.value=String(Math.round(phase*1000));
     }
+    function remember(){
+      see(action);
+      if(course!==action)see(course,false);
+      $('#watch-status').textContent='已记录学习';
+    }
     function setPlaying(value){
-      playing=value;
-      previous=null;
-      play.textContent=playing?'暂停示范':animated?'播放示范':'播放分步图解';
+      playing=value;previous=null;
+      if(play){play.textContent=playing?'暂停':'播放';play.setAttribute('aria-pressed',String(playing))}
       cancelAnimationFrame(raf);
       if(playing)raf=requestAnimationFrame(tick);
     }
-    function tick(t){
+    function tick(time){
       if(!playing)return;
-      if(previous!==null)phase=Math.min(1,phase+Math.min(.06,(t-previous)/1000)*Number($('#speed').value)/duration);
-      previous=t;render();
-      if(phase>=1)setPlaying(false);else raf=requestAnimationFrame(tick);
+      if(previous!==null)phase=Math.min(1,phase+Math.min(.06,(time-previous)/1000)*Number(speed.value)/7);
+      previous=time;render();
+      if(phase<1){raf=requestAnimationFrame(tick);return}
+      setPlaying(false);
+      if(!wrong)remember();
     }
-    const observer=new ResizeObserver(render);observer.observe(canvas);
-    cleanup=()=>{setPlaying(false);observer.disconnect();if('speechSynthesis'in window)speechSynthesis.cancel()};
+    const observer=new ResizeObserver(render);
+    observer.observe(canvas);
+    cleanup=()=>{setPlaying(false);observer.disconnect()};
     event('#play',()=>{if(phase>=1)phase=0;setPlaying(!playing)});
     event('#seek',e=>{setPlaying(false);phase=Number(e.target.value)/1000;render()},'input');
     event('#replay',()=>{phase=0;render();setPlaying(true)});
-    event('#anatomy',e=>{layer=!layer;e.target.setAttribute('aria-pressed',layer);render()});
+    event('#anatomy',e=>{layer=!layer;e.target.setAttribute('aria-pressed',String(layer));render()});
     event('#error-mode',e=>{
-      wrong=!wrong;setPlaying(false);
-      phase=wrong?.35:0;e.target.textContent=wrong?'返回正确示范':'常见错误';
-      e.target.setAttribute('aria-pressed',wrong);render();
+      wrong=!wrong;setPlaying(false);phase=wrong?.49:0;
+      e.target.textContent=wrong?'返回正确示范':'常见错误';
+      const label=$('#error-label');
+      label.textContent=errorLabels[action.id];label.hidden=!wrong;render();
     });
-    stages.forEach((s,i)=>s.addEventListener('click',()=>{
-      setPlaying(false);phase=stops[i];
-      if(wrong){wrong=false;$('#error-mode').textContent='常见错误';$('#error-mode').setAttribute('aria-pressed','false')}
-      render();
-    }));
-    event('#seen',e=>{see(action);e.target.textContent='已记录观摩';e.target.disabled=true});
-    event('#lesson-feedback',e=>{
-      const feedback=LumbarScreen.feedback[e.target.value];
-      const message=$('#feedback-message');
-      message.hidden=!feedback;
-      message.textContent=feedback?.[1]??'';
-    },'change');
-    event('#read-cues',()=>{
-      const speech=new SpeechSynthesisUtterance(action.cues.join(' '));
-      speech.lang='zh-CN';speech.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(speech);
-    });
+    event('#seen',e=>{remember();e.target.disabled=true});
+    if(action.still&&watched.has(action.id))$('#seen').disabled=true;
     render();
   }
 
@@ -253,15 +258,21 @@ const AcademyUI=(()=>{
   function options(entries,current){
     return [...entries].map(([id,label])=>'<option value="'+safe(id)+'"'+(id===current?' selected':'')+'>'+safe(label)+'</option>').join('');
   }
+  function learningHistory(){
+    const ids=[...watched].filter(id=>allLessons.has(id));
+    if(!ids.length)return note('看完示范后，学习记录会保存在这台设备。');
+    return '<details class="rehab-extra"><summary>学习记录 · '+ids.length+' 项</summary><ul>'+
+      ids.map(id=>'<li>'+safe(allLessons.get(id).action.zh)+'</li>').join('')+'</ul></details>';
+  }
   function programBuilder(back){
     if(!AcademyProgram.isLocal()){
-      panel('我的康复训练','Home Practice',note('居家训练分享待专业审核及正式发布。'),typeof back==='function'?back:null);
+      panel('我的复健训练','Home Practice',note('居家跟练与训练分享待专业审核。')+learningHistory(),typeof back==='function'?back:null);
       return;
     }
     if(!draft.length)draft=[freshRow()];
-    panel('我的康复训练','Home Practice',
+    panel('我的复健训练','Home Practice',
       '<p class="lesson-purpose">本机流程演练。可排序、填写结构化参数并预览接收页面。</p>'+
-      note('动作与参数待审。此处生成的链接仅限本机测试。')+
+      note('动作与参数待审。此处生成的链接仅限本机测试。')+learningHistory()+
       '<div id="plan-rows">'+draft.map((row,i)=>
         '<fieldset class="plan-row" data-plan-row="'+i+'"><legend>动作 '+(i+1)+'</legend>'+
         '<label class="plan-name">动作<select name="id">'+options(exercises.filter(AcademyProgram.eligibility).map(e=>[e.id,e.zh]),row.id)+'</select></label>'+
@@ -304,7 +315,7 @@ const AcademyUI=(()=>{
     if(location.hash.startsWith(AcademyProgram.prefix))history.replaceState(null,'',location.pathname+location.search);
   }
   function preview(plan,receiver){
-    panel(receiver?'收到的康复训练':'核对接收内容',receiver?'Local Training Link':'Recipient Preview',
+    panel(receiver?'收到的复健训练':'核对接收内容',receiver?'Local Training Link':'Recipient Preview',
       note('本机演练 · 内容待专业审核')+summary(plan)+
       '<div class="next-links">'+(receiver?button('开始本机演练','simulate','')+button('返回学院','practice-exit'):
         button('生成本机测试链接','make-link','')+button('返回修改','edit-plan'))+'</div>'+
@@ -381,14 +392,19 @@ const AcademyUI=(()=>{
         return;
       }
       if(location.hash.startsWith('#exercise=')){
-        const action=registry.get(location.hash.slice(10));
-        if(action){
-          showLesson(lumbar,action,()=>bodyModule(lumbar,RehabCatalog.categoryFor(lumbar,action.id)));
+        const id=location.hash.slice(10);
+        const course=registry.get(id);
+        const item=allLessons.get(id);
+        if(course){
+          showLesson(lumbar,course,()=>bodyModule(lumbar,RehabCatalog.categoryFor(lumbar,id)));
+        }else if(item&&(!item.action.professionalOnly||professionalMode)){
+          lesson(item.action,item.course,()=>showSeries(item.course,()=>bodyRegion(lumbar)));
         }
       }
     }catch(error){panel('链接无法打开','Local Training',note(safe(error.message)))}
   }
 
+  $('#go').addEventListener('click',()=>{professionalMode=false});
   $('#professional').addEventListener('click',professional);
   $('#my-training').addEventListener('click',programBuilder);
   $('#bQuick').addEventListener('click',()=>{if(!busy())(inRehab()?rehabHome:quick)()});

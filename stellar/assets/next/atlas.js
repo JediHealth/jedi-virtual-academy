@@ -225,10 +225,10 @@ const AcademyAtlas = (() => {
   ]});
   const station=(id,place,label,act,r=83)=>({id,...rehab.world[place],label,act,h:71,r});
   rehab.hotspots=[
-    {...station('rehab-desk','concierge','康复导师','与康复导师交谈',86),h:112},
+    {...station('rehab-desk','concierge','复健导师','与复健导师交谈',86),h:112},
     station('symptom-desk','symptoms','症状导航','查看症状导航'),
     station('body-desk','body','部位导航','查看部位导航'),
-    station('hall-exit','exit','返回学院','离开康复馆',68),
+    station('hall-exit','exit','返回学院','离开复健馆',68),
   ];
   function actor(ctx,index,face,moving,time,size=78,alpha=1) {
     const sprite=sprites[index];

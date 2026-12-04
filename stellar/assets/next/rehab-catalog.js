@@ -19,18 +19,18 @@ const RehabCatalog=(()=>{
     name:lumbarLabels[area]??area,actions:ACADEMY_EXERCISES.filter(action=>action.area===area),
   }));
   const regions=[
-    {id:'neck',name:'颈椎康复',en:neck.en,categories:neckCategories},
-    {id:'thoracic',name:'胸椎康复',en:'Thoracic Spine'},
-    {id:'lumbar',name:'腰椎康复',en:'Lumbar Spine',categories:lumbarCategories},
-    {id:'shoulder',name:'肩关节康复',en:'Shoulder'},
-    {id:'elbow',name:'肘关节康复',en:'Elbow'},
-    {id:'wrist-hand',name:'腕与手',en:'Wrist & Hand'},
-    {id:'hip',name:'髋关节康复',en:'Hip'},
-    {id:'knee',name:'膝关节康复',en:'Knee'},
-    {id:'ankle-foot',name:'踝与足',en:'Ankle & Foot'},
+    {id:'neck',name:'颈椎复健',en:neck.en,categories:neckCategories},
+    {id:'thoracic',name:'胸椎复健',en:'Thoracic Spine'},
+    {id:'lumbar',name:'腰椎复健',en:'Lumbar Spine',categories:lumbarCategories},
+    {id:'shoulder',name:'肩关节复健',en:'Shoulder'},
+    {id:'elbow',name:'肘关节复健',en:'Elbow'},
+    {id:'wrist-hand',name:'腕手复健',en:'Wrist & Hand'},
+    {id:'hip',name:'髋关节复健',en:'Hip'},
+    {id:'knee',name:'膝关节复健',en:'Knee'},
+    {id:'ankle-foot',name:'踝足复健',en:'Ankle & Foot'},
   ];
   function categoryFor(region,id){
-    return region.categories?.find(category=>category.actions.some(action=>action.id===id));
+    return region.categories?.find(category=>category.actions.some(action=>action.id===id||action.units?.some(unit=>unit.id===id)));
   }
   return {regions,categoryFor};
 })();

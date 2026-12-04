@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#070b18">
-<title>绝地虚拟学院｜星际科技实验版</title>
+<title>绝地虚拟学院｜星际科技 · 复健观摩版</title>
 <meta name="description" content="一座悬浮于静海之上的数字学院。以学徒身份探索原力广场、脊骨神经殿堂与绝地特训场。">
 <meta property="og:title" content="绝地虚拟学院｜星际科技实验版">
 <meta property="og:description" content="以学徒身份走进数字学院：认识脊柱，体验动作控制，向澄一导师请教。">
@@ -22,11 +22,11 @@ d.querySelector('small').textContent=msg;(document.body||document.documentElemen
 window.addEventListener('error',function(e){if(e&&e.message&&!/Script error/i.test(e.message))show(e.message+' @'+(e.lineno||0))});
 window.addEventListener('load',function(){if(typeof VERSION==='undefined'||typeof interact!=='function')show('脚本未能加载')});})();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=1.1.0">
-<link rel="stylesheet" href="assets/rehab/rehab.css?v=1.1.0">
-<link rel="stylesheet" href="assets/next/academy.css?v=stage-2">
-<link rel="stylesheet" href="assets/next/stellar.css?v=1">
-<link rel="preload" as="image" href="assets/next/art/stellar/arrival.webp">
+<link rel="stylesheet" href="assets/style.css?v=review-20261205">
+<link rel="stylesheet" href="assets/rehab/rehab.css?v=review-20261205">
+<link rel="stylesheet" href="assets/next/academy.css?v=review-20261205">
+<link rel="stylesheet" href="assets/next/stellar.css?v=review-20261205">
+<link rel="preload" as="image" href="assets/next/art/stellar/arrival.webp?v=review-20261205">
 </head>
 <body>
 <canvas id="world"></canvas>
@@ -43,10 +43,10 @@ window.addEventListener('load',function(){if(typeof VERSION==='undefined'||typeo
       <button class="btn ghost" id="professional">专业训练学院</button>
     </div>
     <div class="arrival-secondary">
-      <button id="my-training">我的康复训练</button>
+      <button id="my-training">我的复健训练</button>
       <button id="cont" hidden>继续上次的修习</button>
     </div>
-    <p class="fine">星际科技美术实验 · JKS 内部试玩</p>
+    <p class="fine">星际科技 · 动作观摩 · 跟练待专业审核</p>
   </div>
 </section>
 
@@ -67,30 +67,30 @@ window.addEventListener('load',function(){if(typeof VERSION==='undefined'||typeo
   <div id="guide"></div>
   <div id="hint">点击地面行走 · WASD / 方向键 · E 互动</div>
   <button class="btn" id="act" hidden></button>
-  <button class="btn ghost sm" id="hall-handbook" hidden>康复手册</button>
+  <button class="btn ghost sm" id="hall-handbook" hidden>复健手册</button>
   <div id="toast"></div>
   <div id="stick" aria-hidden="true"><i></i></div>
 </div>
 
 <div id="scene-fade" aria-hidden="true"></div>
-<div id="dlg" hidden><div class="box"><div class="sage"><img src="assets/next/art/stellar/mentor.webp" alt=""></div><div style="flex:1"><div class="who">澄一导师</div><div class="txt" id="dtxt"></div><div class="more">点击或按 E 继续</div></div></div></div>
+<div id="dlg" hidden><div class="box"><div class="sage"><img src="assets/next/art/stellar/mentor.webp?v=review-20261205" alt=""></div><div style="flex:1"><div class="who">澄一导师</div><div class="txt" id="dtxt"></div><div class="more">点击或按 E 继续</div></div></div></div>
 
 <div id="panel" role="dialog" aria-modal="true" aria-labelledby="pzh" hidden><div class="sheet"><header><button class="rehab-return" id="panel-back" aria-label="返回" hidden>←</button><div><div class="zh" id="pzh"></div><div class="en" id="pen"></div></div><button class="x" id="px" aria-label="关闭">×</button></header><div id="pbody"></div></div></div>
 <noscript><div style="position:fixed;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:30px;background:#070b18;color:#e9f2f5;text-align:center;line-height:1.9;z-index:100">当前打开方式不支持运行学院。<br>请在 Safari 或 Chrome 中通过网址访问。</div></noscript>
-<script src="assets/data.js?v=1.1.0"></script>
-<script src="assets/rehab/library.js?v=1.1.0"></script>
-<script src="assets/rehab/motions.js?v=1.1.0"></script>
-<script src="assets/rehab/rig.js?v=1.1.0"></script>
-<script src="assets/rehab/player.js?v=stage-2"></script>
-<script src="assets/next/atlas.js?v=stellar-art"></script>
-<script src="assets/app.js?v=stellar-art"></script>
-<script src="assets/rehab/hall.js?v=stage-2"></script>
-<script src="assets/next/exercises.js"></script>
-<script src="assets/next/rehab-catalog.js?v=stage-2"></script>
-<script src="assets/next/lumbar-meta.js?v=stage-2"></script>
-<script src="assets/next/lumbar-screen.js?v=stage-2"></script>
-<script src="assets/next/figure.js"></script>
-<script src="assets/next/program.js"></script>
-<script src="assets/next/interface.js?v=stage-2"></script>
+<script src="assets/data.js?v=review-20261205"></script>
+<script src="assets/rehab/library.js?v=review-20261205"></script>
+<script src="assets/rehab/motions.js?v=review-20261205"></script>
+<script src="assets/rehab/rig.js?v=review-20261205"></script>
+<script src="assets/rehab/player.js?v=review-20261205"></script>
+<script src="assets/next/atlas.js?v=review-20261205"></script>
+<script src="assets/app.js?v=review-20261205"></script>
+<script src="assets/rehab/hall.js?v=review-20261205"></script>
+<script src="assets/next/exercises.js?v=review-20261205"></script>
+<script src="assets/next/rehab-catalog.js?v=review-20261205"></script>
+<script src="assets/next/lumbar-meta.js?v=review-20261205"></script>
+<script src="assets/next/lumbar-screen.js?v=review-20261205"></script>
+<script src="assets/next/figure.js?v=review-20261205"></script>
+<script src="assets/next/program.js?v=review-20261205"></script>
+<script src="assets/next/interface.js?v=review-20261205"></script>
 </body>
 </html>

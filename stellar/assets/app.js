@@ -131,7 +131,7 @@ function draw(){
     {p:ws.core,zh:'原力之井',en:'FORCE WELL',color:'#9fe3d0',offset:-102},
     {p:ws.spine,zh:'脊骨神经殿堂',en:'HALL OF SPINE & NERVE',color:'#d1bdf1',offset:-55},
     {p:ws.train,zh:'绝地特训场',en:'TRAINING GROUND',color:'#ffe0ab',offset:-63},
-    {p:ws.rehab,zh:'运动康复馆',en:'MOVEMENT LAB',color:'#a9dff2',offset:-75},
+    {p:ws.rehab,zh:'运动复健馆',en:'MOVEMENT LAB',color:'#a9dff2',offset:-75},
     {p:ws.shoreCourt,zh:'静海观景台',en:'STILLWATER TERRACE',color:'#ffe0ab',offset:-55},
     {p:ws.northWestCourt,zh:'北湖西庭',en:'WEST LAKE COURT',color:'#bce0d7',offset:-50,hideWhenNear:true},
     {p:ws.northEastCourt,zh:'观澜亭',en:'LAKE PAVILION',color:'#e8cda0',offset:-52,hideWhenNear:true},
@@ -192,7 +192,7 @@ function travel(next,destination){
     scene=next;
     Object.assign(P,destination);
     start();
-    $('#place').textContent=inRehab()?'绝地运动康复馆':'运动康复馆 · 外庭';
+    $('#place').textContent=inRehab()?'绝地运动复健馆':'运动复健馆 · 外庭';
     fade.classList.remove('active');
   };
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){swap();return}
@@ -262,7 +262,7 @@ function update(dt){
     if(near)button.textContent=near.act;
   }
   if(pending&&near===pending&&!busy()){const target=pending;stopWalking();interact(target)}
-  const place=!inRehab()&&Object.entries({gate:'学院之门',plaza:'原力广场',spine:'脊骨神经殿堂',train:'绝地特训场',rehab:'运动康复馆',breath:'静息庭',shoreCourt:'静海观景台',shoreCross:'静海步道',shoreWest:'西岸花庭',shoreEast:'东岸花庭',northWestCourt:'北湖西庭',northEastCourt:'观澜亭',northTerrace:'听松前庭'})
+  const place=!inRehab()&&Object.entries({gate:'学院之门',plaza:'原力广场',spine:'脊骨神经殿堂',train:'绝地特训场',rehab:'运动复健馆',breath:'静息庭',shoreCourt:'静海观景台',shoreCross:'静海步道',shoreWest:'西岸花庭',shoreEast:'东岸花庭',northWestCourt:'北湖西庭',northEastCourt:'观澜亭',northTerrace:'听松前庭'})
     .find(([key])=>Math.hypot(P.x-ws[key].x,(P.y-ws[key].y)*K)<126);
   if(place&&$('#place').textContent!==place[1])$('#place').textContent=place[1];
 }
@@ -364,7 +364,7 @@ function interact(h){
   if(h.id==='symptom-desk'){AcademyUI.symptoms();return}
   if(h.id==='body-desk'){AcademyUI.body();return}
   if(h.id==='rehab-desk'){
-    say(['欢迎来到运动康复馆。左边按不适找动作，右边按身体部位浏览。'],AcademyUI.handbook);
+    say(['欢迎来到运动复健馆。左边按不适找动作，右边按身体部位浏览。'],AcademyUI.handbook);
     return;
   }
   if(h.id==='core')core();else if(h.id==='mentor')mentor();else if(h.id==='spine')hall();else if(h.id==='train')training();else if(h.id==='rehab')enterRehab();else if(h.id==='breath')breathing();
@@ -570,7 +570,7 @@ function nextStepText(){
   if(!S.intro)return '先去广场中央的原力之井吧，学院的缘起在那里。';
   if(!hallOK())return '沿着西北方向的光路走，去脊骨神经殿堂，认识脊柱并完成殿堂试炼。';
   if(!trainOK())return '东北方向是绝地特训场。去完成一项特训，把知识变成身体的感觉。';
-  return S.shards.length<SHARDS.length?'第一阶你已完成。学院里还有 '+(SHARDS.length-S.shards.length)+' 枚知识晶石等你发现——试试岛的边缘。也别忘了正北方的运动康复馆。':'你已走遍学院。新的殿堂正在建造中，敬请期待第二阶段。';
+  return S.shards.length<SHARDS.length?'第一阶你已完成。学院里还有 '+(SHARDS.length-S.shards.length)+' 枚知识晶石等你发现——试试岛的边缘。也别忘了正北方的运动复健馆。':'你已走遍学院。新的殿堂正在建造中，敬请期待第二阶段。';
 }
 function askPanel(){
   openPanel('澄一导师','Mentor · 预设知识引导',
@@ -596,7 +596,7 @@ function mapPanel(){
   const places=inRehab()?scene.hotspots:[HS[0],HS[1],HS[2],HS[3],HS[4],HS.at(-1),
     ...sights.map(([id,label])=>({...ws[id],id,label})),
   ];
-  const name=inRehab()?'康复馆地图':'学院地图';
+  const name=inRehab()?'复健馆地图':'学院地图';
   openPanel(name,inRehab()?'Rehabilitation Hall Map':'Campus Map',
     '<div class="atlas-map"><canvas id="atlas-overview" role="img" aria-label="'+name+'"></canvas>'+
     places.map((p,i)=>'<button class="atlas-pin" data-go="'+i+'" style="--x:'+100*p.x/scene.width+
