@@ -368,3 +368,53 @@ body.talk #stick { visibility: hidden; }
   .exercise-lesson .motion-speed select { padding-inline:3px; }
   .exercise-lesson .lesson-cues { font-size:.95rem; }
 }
+
+/* Symptom navigation fits on the same sheet as the standard movement library. */
+.radiating-modes {
+  display:flex; gap:7px; padding:4px; border:1px solid #728d844d; border-radius:7px; background:#102432;
+}
+.radiating-modes button {
+  flex:1; min-height:42px; padding:5px 8px; border-radius:5px; color:#d1e1da; font-size:.92rem; background:transparent;
+}
+.radiating-modes button[aria-pressed=true] { color:#101f25; background:#ded2a6; font-weight:700; }
+#pbody .direction-context { margin:9px 0 12px; color:#d1e1da; line-height:1.5; }
+.safety-strip {
+  display:flex; align-items:center; gap:8px 14px; justify-content:space-between;
+  border:1px solid #9b776b77; border-radius:6px; background:#2f2729;
+  padding:6px 10px; margin:0 0 10px; color:#ffddc2; font-size:.82rem;
+}
+#pbody .safety-strip p { margin:0; line-height:1.45; }
+.safety-strip strong { margin-inline-end:4px; }
+.safety-strip .safety-action {
+  flex:none; min-height:44px; padding:5px 9px; color:#ffe0c7; background:#403133;
+  border:1px solid #ab816e; border-radius:5px; font-size:.81rem;
+}
+.direction-tools { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 10px; }
+.direction-tools .btn { min-height:44px; }
+.direction-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.direction-card canvas {
+  display:block; width:100%; height:clamp(59px,15vw,104px); object-fit:contain; background:#172d38;
+  border-bottom:1px solid #92a9a267;
+}
+.direction-card .move-label { color:#d6e2db; height:100%; align-content:start; gap:5px; }
+.direction-card .move-label b { color:#f1dab0; font-size:1.04rem; }
+.direction-card .move-label>span { font-size:.9rem; line-height:1.42; }
+.move-locked {
+  padding:10px 9px; width:100%; background:#182d39; color:#b8cbc5; font-size:.85rem;
+}
+#pbody .shelf-why { margin:0 0 9px; line-height:1.5; color:#bed0cb; }
+#pbody .lesson-stop { font-size:.85rem; line-height:1.55; color:#ead0bd; margin:10px 0 8px; }
+.symptom-diagram { margin:10px 0 9px; padding:9px 10px; border:1px solid #728d8490; border-radius:7px; background:#172d37; }
+.symptom-diagram canvas { margin:auto; display:block; width:min(100%,580px); height:auto; }
+.symptom-diagram figcaption { padding:6px 4px 2px; line-height:1.5; color:#f2e5cc; }
+#pbody .guide-note { color:#bdcfc8; font-size:.88rem; margin:0 0 11px; }
+.guidance-steps { margin:3px 0 12px; padding-inline-start:25px; }
+.guidance-steps li { padding:7px 0; color:#f0d8a1; }
+.guidance-steps span { display:block; color:#d2e2da; }
+@media(max-width:520px){
+  .safety-strip { gap:7px; padding:6px 7px; }
+  .safety-strip .safety-action { white-space:nowrap; padding-inline:6px; font-size:.79rem; }
+  .direction-card .move-label { padding:7px; }
+  .direction-card .move-label b { font-size:.95rem; }
+  .direction-card .move-label>span { font-size:.84rem; }
+}

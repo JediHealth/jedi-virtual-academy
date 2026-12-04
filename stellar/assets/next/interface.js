@@ -11,7 +11,9 @@ const AcademyUI=(()=>{
     const data=JSON.parse(localStorage.getItem(watchKey)||'[]');
     watched=new Set(Array.isArray(data)?data.filter(id=>(registry.has(id)||allLessons.has(id))):[]);
   }catch(_){watched=new Set()}
+  const internalReview=AcademyProgram.isLocal();
   let professionalMode=false;
+  let urgentReported=false;
   let draft=[{id:'bridge',sets:'',reps:'',seconds:'',side:'',frequency:''}];
   const stop='请观察活动前后腿痛和麻木的变化。'+LumbarLibrary.stopCriteria;
   const urgent=LumbarScreen.urgent;
@@ -60,37 +62,130 @@ const AcademyUI=(()=>{
     event('#hall-training',()=>programBuilder(rehabHome));
   }
 
-  function safetyNotice(action=''){
-    return '<aside class="rehab-alert"><strong>急症请立即就医</strong><p>'+safe(urgent)+'</p>'+action+'</aside>';
+  function safetyNotice(id){
+    return '<aside class="safety-strip" aria-label="急症提示"><p><strong>急症提示</strong> '+safe(urgent)+'</p>'+
+      button('有上述信号',id,'safety-action')+'</aside>';
   }
 
   function urgentPage(){
+    urgentReported=true;
+    forgetLink();
     panel('请立即到急诊评估','Urgent Medical Assessment',
-      safetyNotice()+'<p class="lead">停止运动并寻求紧急医疗帮助。</p>',closePanel);
+      '<p class="lead">请停止运动，立即就医。</p><p class="rehab-note">'+safe(urgent)+'</p>',closePanel);
   }
 
   function symptomHome(){
     panel('症状导航','Symptoms',
       '<div class="symptom-list">'+LumbarScreen.groups.map(group=>
         '<button type="button" data-symptom="'+group.id+'" class="lesson-row"><b>'+safe(group.name)+'</b><span aria-hidden="true">›</span></button>'
-      ).join('')+'</div>'+safetyNotice(button('我有上述急症信号','urgent-symptoms','ghost sm')),rehabHome);
+      ).join('')+'</div>'+safetyNotice('urgent-symptoms'),rehabHome);
     LumbarScreen.groups.forEach(group=>event('[data-symptom="'+group.id+'"]',()=>symptomLessons(group)));
     event('#urgent-symptoms',urgentPage);
   }
 
   function symptomLessons(group){
+    if(group.id==='radiating'){radiatingHome();return}
     const reopen=()=>symptomLessons(group);
-    const actions=group.shelves.flatMap(shelf=>shelf.ids.map(id=>registry.get(id)));
     panel(group.name,group.en,
-      (group.note?'<p class="rehab-note">'+safe(group.note)+'</p>':'')+
-      (['recent','radiating'].includes(group.id)?safetyNotice(button('我有上述急症信号','urgent-group','ghost sm')):'')+
-      group.shelves.map(shelf=>{
-        const cards=lessonCards(shelf.ids.map(id=>registry.get(id)));
-        if(shelf.extra)return '<details class="rehab-extra"><summary>'+safe(shelf.title)+'</summary>'+cards+'</details>';
-        return (shelf.title?'<h3 class="rehab-heading">'+safe(shelf.title)+'</h3>':'')+cards;
-      }).join('')+note(LumbarScreen.review),symptomHome);
+      '<p class="rehab-note">'+safe(group.note)+'</p>'+
+      (group.id==='recent'?safetyNotice('urgent-group'):'')+
+      group.shelves.map(shelf=>'<h3 class="rehab-heading">'+safe(shelf.title)+'</h3>'+
+        '<p class="shelf-why">'+safe(shelf.why)+'</p>'+lessonCards(shelf.ids.map(id=>registry.get(id)))).join('')+
+      (group.id==='recent'||group.id==='stiffness'?button('了解如何选择运动方向','other-choice'):
+        group.id==='buttock'?button('了解腰腿放射痛','other-radiating'):'')+
+      note(LumbarScreen.review),symptomHome);
     event('#urgent-group',urgentPage);
-    bindCards(lumbar,actions,reopen);
+    event('#other-choice',()=>choiceGuide(reopen));
+    event('#other-radiating',()=>radiatingHome(false,reopen));
+    bindCards(lumbar,group.shelves.flatMap(shelf=>shelf.ids.map(id=>registry.get(id))),reopen);
+  }
+
+  function motionThumbnail(canvas,id,phase){
+    const ctx=canvas.getContext('2d'),scale=Math.min(canvas.width/620,canvas.height/304);
+    ctx.setTransform(scale,0,0,scale,(canvas.width-AcademyFigure.width*scale)/2,canvas.height-323*scale);
+    AcademyFigure.paint(ctx,id,phase,0);
+  }
+
+  function radiatingHome(guided=false,back=symptomHome){
+    if(urgentReported){urgentPage();return}
+    const reopen=()=>radiatingHome(guided,back);
+    const paths='<div class="radiating-modes" role="group" aria-label="我的浏览方式">'+
+      '<button id="direction-explore" aria-pressed="'+!guided+'">方向未明确</button>'+
+      '<button id="direction-guided" aria-pressed="'+guided+'">已获专业指导</button></div>';
+    const routes='<div class="direction-grid">'+LumbarScreen.directions.map(series=>
+      '<button type="button" class="move-card direction-card" data-direction="'+series.id+'">'+
+      '<canvas width="400" height="145" aria-hidden="true"></canvas>'+
+      '<span class="move-label"><b>'+safe(series.name)+'</b><span>'+safe(series.cue)+'</span></span></button>').join('')+'</div>';
+    panel('腰腿放射痛','Radiating Leg Pain',paths+
+      '<p class="direction-context">'+(guided?'按专业人员已为你选择的系列浏览。':'先了解运动方向和身体反应，再浏览感兴趣的系列。')+'</p>'+
+      safetyNotice('urgent-radiating')+
+      '<div class="direction-tools">'+button('如何选择运动','choice-guide','')+button('寻求专业指导','direction-help')+'</div>'+
+      routes+note('这些表现是参考线索，运动方向由专业评估确认。'),back);
+    event('#urgent-radiating',urgentPage);
+    event('#direction-explore',()=>radiatingHome(false,back));
+    event('#direction-guided',()=>radiatingHome(true,back));
+    event('#choice-guide',()=>choiceGuide(reopen));
+    event('#direction-help',()=>guidance(reopen));
+    for(const series of LumbarScreen.directions){
+      const card=$('[data-direction="'+series.id+'"]');
+      motionThumbnail(card.querySelector('canvas'),series.image,series.phase);
+      card.addEventListener('click',()=>directionSeries(series,guided,reopen));
+    }
+  }
+
+  function directionSeries(series,guided,back){
+    if(urgentReported){urgentPage();return}
+    const reopen=()=>directionSeries(series,guided,back);
+    const items=series.lessons.map(id=>allLessons.get(id));
+    panel(series.name,series.en,
+      '<p class="rehab-note">'+safe(series.explanation)+'</p>'+
+      '<div class="lesson-units">'+items.map(({action,course})=>
+        '<button type="button" class="lesson-row" data-unit="'+action.id+'"><span><b>'+safe(action.zh)+
+        '</b><small lang="en">'+safe(action.en)+'</small></span><span class="lesson-status">'+
+        (requiresReview(action,course)?'待审核':action.still?'体位示意':'看示范')+'</span></button>').join('')+'</div>'+
+      (series.id==='flexion'&&internalReview&&professionalMode?
+        '<details class="rehab-extra"><summary>专业扩展 · 站立位屈曲</summary><p>原课另列站姿负重屈曲。站立位对负荷耐受的要求与卧位、坐位有别，供专业审核比较（原资料 L562–573）。</p></details>':'')+
+      (guided?note('训练方法与剂量按你的专业指导执行。'):
+        '<div class="direction-tools">'+button('如何选择运动','series-guide')+button('寻求专业指导','series-help')+'</div>'),back);
+    event('#series-guide',()=>choiceGuide(reopen));
+    event('#series-help',()=>guidance(reopen));
+    for(const {action,course} of items)event('[data-unit="'+action.id+'"]',()=>lesson(action,course,reopen));
+  }
+
+  function guidance(back){
+    panel('寻求专业指导','Professional Guidance',
+      '<ol class="guidance-steps">'+
+      '<li><b>先评估方向</b><span>请复健专业人员检查腿部感觉与力量，结合症状改变选择方向。</span></li>'+
+      '<li><b>按反应调负荷</b><span>由专业人员依据运动前后腿部反应调整幅度、次数，并判断是否需要神经滑动。</span></li>'+
+      '<li><b>用功能复测决定下一步</b><span>根据坐、站、走和日常活动的变化，决定何时加入活动、稳定或力量训练。</span></li>'+
+      '</ol><p class="rehab-note">腿痛或麻木持续或加重时，请及时接受专业评估。</p>',back);
+  }
+
+  function choiceGuide(back){
+    panel('如何选择运动','Understanding Movement Response',
+      '<p class="rehab-note">先看不适延伸到哪里，再看轻重。运动方向需要结合专业评估与持续反应确认。</p>'+
+      '<div class="radiating-modes" role="group" aria-label="症状分布变化">'+
+      '<button id="centralization" aria-pressed="true">向腰部集中</button>'+
+      '<button id="peripheralization" aria-pressed="false">向足部扩散</button></div>'+
+      '<figure class="symptom-diagram"><canvas id="response-diagram" width="620" height="324" role="img"></canvas>'+
+      '<figcaption id="response-caption" aria-live="polite"></figcaption></figure>'+
+      '<p class="guide-note">症状的位置变化和强弱是两回事。中心化不能单独用来确诊疾病。</p>'+
+      button('寻求专业指导','guide-professional'),back);
+    const canvas=$('#response-diagram'),caption=$('#response-caption');
+    const choose=spread=>{
+      $('#centralization').setAttribute('aria-pressed',String(!spread));
+      $('#peripheralization').setAttribute('aria-pressed',String(spread));
+      const label=spread?
+        '外周化：不适从腰臀向大腿、小腿或足部扩散。请停止当前运动并重新评估。':
+        '中心化：原本延伸至小腿或足部的不适逐渐退向臀腰。腿部症状向近端退回通常是有利的反应。';
+      canvas.setAttribute('aria-label',label);
+      caption.textContent=label;
+      SymptomDiagram.draw(canvas,spread);
+    };
+    event('#centralization',()=>choose(false));
+    event('#peripheralization',()=>choose(true));
+    event('#guide-professional',()=>guidance(()=>choiceGuide(back)));
+    choose(false);
   }
 
   function bodyHome(){
@@ -112,33 +207,44 @@ const AcademyUI=(()=>{
   function bodyRegion(region){
     panel(region.name,region.en,'<div class="body-modules">'+region.categories.map((category,i)=>
       '<button type="button" class="lesson-row" data-category="'+i+'"><b>'+safe(category.name)+'</b>'+
-      '<span class="lesson-status">'+category.actions.length+' 项</span></button>').join('')+'</div>'+
+      '<span class="lesson-status">'+bodyActions(region,category).length+' 项</span></button>').join('')+'</div>'+
       (region.id==='neck'?'<details class="rehab-extra"><summary>颈椎课程导读</summary>'+Rehab.intro()+'</details>':''),bodyHome);
     region.categories.forEach((category,i)=>event('[data-category="'+i+'"]',()=>bodyModule(region,category)));
   }
 
+  function bodyActions(region,category){
+    if(region.id==='neck')return category.actions;
+    return category.actions.flatMap(course=>course.units?.filter(unit=>!unit.professionalOnly||(internalReview&&professionalMode))??[course]);
+  }
+
   function bodyModule(region,category){
-    panel(category.name,region.en,lessonCards(category.actions),()=>bodyRegion(region));
-    bindCards(region,category.actions,()=>bodyModule(region,category));
+    const actions=bodyActions(region,category);
+    panel(category.name,region.en,lessonCards(actions),()=>bodyRegion(region));
+    bindCards(region,actions,()=>bodyModule(region,category));
+  }
+
+  function requiresReview(action,course=action){
+    return !internalReview&&!!((action.guided||course.guided||action.professionalOnly)&&action.reviewed!==true);
   }
 
   function lessonCards(actions){
-    return '<div class="move-grid">'+actions.map(action=>
-      '<button class="move-card" type="button" data-ex="'+action.id+'">'+
-      '<canvas class="move-thumb" width="440" height="220" aria-hidden="true"></canvas>'+
-      '<span class="move-label"><b>'+safe(action.zh)+'</b><small lang="en">'+safe(action.en)+'</small>'+
-      (action.guided?'<span class="move-guided">需专业指导</span>':'')+'</span></button>').join('')+'</div>';
+    return '<div class="move-grid">'+actions.map(action=>{
+      const course=allLessons.get(action.id)?.course??action;
+      const restricted=requiresReview(action,course);
+      return '<button class="move-card" type="button" data-ex="'+action.id+'">'+
+        (restricted?'<span class="move-locked">内部示范</span>':'<canvas class="move-thumb" width="440" height="220" aria-hidden="true"></canvas>')+
+        '<span class="move-label"><b>'+safe(action.zh)+'</b><small lang="en">'+safe(action.en)+'</small>'+
+        ((action.guided||course.guided)?'<span class="move-guided">需专业指导</span>':'')+'</span></button>';
+    }).join('')+'</div>';
   }
 
   function bindCards(region,actions,back){
     for(const action of actions){
       const card=$('[data-ex="'+action.id+'"]');
       const canvas=card.querySelector('canvas');
-      if(region.id==='neck')RehabPlayer.thumbnail(canvas,REHAB_MOTIONS[action.id]);
-      else{
-        const ctx=canvas.getContext('2d'),scale=canvas.height/320;
-        ctx.setTransform(scale,0,0,scale,(canvas.width-AcademyFigure.width*scale)/2,-24*scale);
-        AcademyFigure.paint(ctx,action.id,.49,0);
+      if(canvas){
+        if(region.id==='neck')RehabPlayer.thumbnail(canvas,REHAB_MOTIONS[action.id]);
+        else motionThumbnail(canvas,action.id,.49);
       }
       card.addEventListener('click',()=>showLesson(region,action,back));
     }
@@ -153,17 +259,17 @@ const AcademyUI=(()=>{
       return;
     }
     if(action.units){showSeries(action,back);return}
-    lesson(action,action,back);
+    lesson(action,allLessons.get(action.id)?.course??action,back);
   }
 
   function showSeries(course,back){
-    const units=course.units.filter(unit=>professionalMode||!unit.professionalOnly);
+    const units=course.units.filter(unit=>(internalReview&&professionalMode)||!unit.professionalOnly);
     const reopen=()=>showSeries(course,back);
     panel(course.zh,course.en,'<p class="lesson-purpose">'+safe(course.purpose)+'</p>'+
       '<div class="lesson-units">'+units.map(unit=>
         '<button type="button" class="lesson-row" data-unit="'+safe(unit.id)+'"><span><b>'+safe(unit.zh)+
         '</b><small lang="en">'+safe(unit.en)+'</small></span><span class="lesson-status">'+
-        (unit.professionalOnly?'专业待审':unit.still?'体位示意':'看示范')+'</span></button>').join('')+'</div>'+
+        (unit.professionalOnly||requiresReview(unit,course)?'待审核':unit.still?'体位示意':'看示范')+'</span></button>').join('')+'</div>'+
       (course.guided?note('需专业指导。请按所需动作分别查看。'):'')+
       (professionalMode&&course.professionalNote?note(safe(course.professionalNote)):''),
       back);
@@ -171,13 +277,24 @@ const AcademyUI=(()=>{
   }
 
   function lesson(action,course,returnTo){
+    if(urgentReported){urgentPage();return}
+    if(requiresReview(action,course)){
+      panel(action.zh,action.en,safetyNotice('urgent-lesson')+
+        '<p class="rehab-note"><strong>内部示范 · 待 JKS 审核</strong></p>'+
+        '<p class="rehab-note">这个单元需要专业指导，公开版提供运动方向教学。</p>'+
+        button('如何选择运动','locked-guide',''),returnTo);
+      const reopen=()=>lesson(action,course,returnTo);
+      event('#urgent-lesson',urgentPage);
+      event('#locked-guide',()=>choiceGuide(reopen));
+      return;
+    }
     const guided=action.guided||course.guided;
     const errorLabels={'prone-press':'错误示例 · 骨盆抬起','prone-elbows':'错误示例 · 骨盆抬起',
       cat:'错误示例 · 屈肘或支点移位','glide-knee':'错误示例 · 强拉到末端'};
     const reviewReference=AcademyProgram.isLocal()&&professionalMode&&action.referenceParameters;
     panel(action.zh,action.en,'<article class="exercise-lesson">'+
       '<p class="lesson-purpose">'+safe(action.purpose)+'</p>'+
-      (guided?'<p class="lesson-guidance"><strong>需专业指导</strong> · 目前开放示范观摩</p>':'')+
+      (guided?'<p class="lesson-guidance"><strong>需专业指导 · 内部示范</strong></p>'+safetyNotice('urgent-lesson'):'')+
       '<div class="motion-stage"><canvas id="figure" role="img" aria-label="'+safe(action.zh)+'动作示意"></canvas></div>'+
       (action.still?
         '<div class="lesson-still"><span>体位示意</span>'+button('记录学习','seen')+'</div>':
@@ -187,8 +304,8 @@ const AcademyUI=(()=>{
       '<h3>动作要领</h3><ol class="lesson-cues">'+action.cues.map(cue=>'<li>'+safe(cue)+'</li>').join('')+'</ol>'+
       '<p class="lesson-parameters">'+safe(action.parameters??'训练次数、组数与时长待专业审核。')+
       '<span id="watch-status" role="status">'+(watched.has(action.id)?'已记录学习':'')+'</span></p>'+
-      '<aside class="lesson-safety"><p><b>何时停止</b> '+safe(LumbarLibrary.stopCriteria)+'</p>'+
-      '<p class="urgent-line"><b>急症</b> '+safe(urgent)+'</p></aside>'+
+      '<p class="lesson-stop"><b>何时停止</b> '+safe(LumbarLibrary.stopCriteria)+'</p>'+
+      (!guided?safetyNotice('urgent-lesson'):'')+
       (professionalMode?'<details class="rehab-extra lesson-professional"><summary>专业观察</summary>'+
         '<p>示意姿态与幅度待 JKS 专业审核。</p>'+
         '<div class="next-links">'+button('关节定位','anatomy')+
@@ -198,6 +315,7 @@ const AcademyUI=(()=>{
         (course.professionalNote?'<p>'+safe(course.professionalNote)+'</p>':'')+
         '</details>':'')+'</article>',returnTo);
 
+    event('#urgent-lesson',urgentPage);
     const canvas=$('#figure'),context=canvas.getContext('2d');
     const seek=$('#seek'),play=$('#play'),speed=$('#speed');
     let phase=0,playing=false,wrong=false,layer=false,raf=0,previous=null;
@@ -265,6 +383,7 @@ const AcademyUI=(()=>{
       ids.map(id=>'<li>'+safe(allLessons.get(id).action.zh)+'</li>').join('')+'</ul></details>';
   }
   function programBuilder(back){
+    if(urgentReported){urgentPage();return}
     if(!AcademyProgram.isLocal()){
       panel('我的复健训练','Home Practice',note('居家跟练与训练分享待专业审核。')+learningHistory(),typeof back==='function'?back:null);
       return;
@@ -387,7 +506,9 @@ const AcademyUI=(()=>{
   }
   function route(){
     try{
+      if(location.hash==='#symptom=radiating'){radiatingHome();return}
       if(location.hash.startsWith(AcademyProgram.prefix)){
+        if(urgentReported){urgentPage();return}
         preview(AcademyProgram.decode(location.hash),true);
         return;
       }
@@ -397,7 +518,7 @@ const AcademyUI=(()=>{
         const item=allLessons.get(id);
         if(course){
           showLesson(lumbar,course,()=>bodyModule(lumbar,RehabCatalog.categoryFor(lumbar,id)));
-        }else if(item&&(!item.action.professionalOnly||professionalMode)){
+        }else if(item&&(!item.action.professionalOnly||(internalReview&&professionalMode))){
           lesson(item.action,item.course,()=>showSeries(item.course,()=>bodyRegion(lumbar)));
         }
       }

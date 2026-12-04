@@ -30,39 +30,23 @@ const ACADEMY_EXERCISES = [
         "zh": "自然俯卧",
         "en": "Lying Prone",
         "purpose": "认识放松的俯卧体位。",
-        "cues": [
-          "自然俯卧在垫面上，双腿放松。",
-          "放松腰背和臀部，保持轻松、自然的呼吸。"
-        ],
         "animated": true,
         "reviewed": false,
-        "still": true,
-        "parameters": "体位示意。停留时间待审核。"
+        "still": true
       },
       {
         "id": "prone-elbows",
         "zh": "半小俯卧撑",
         "en": "Prone on Elbows",
         "purpose": "学习前臂着垫的俯卧支撑。",
-        "cues": [
-          "从俯卧开始，双前臂贴垫，双肘靠近肩下。",
-          "用前臂支撑，缓慢抬起上半身，头颈随躯干自然对齐。",
-          "髋部和骨盆保持贴垫，腰背和臀部放松，随后慢慢放下。"
-        ],
         "animated": true,
-        "reviewed": false,
-        "parameters": "停留或重复方式、次数与时长待审核。"
+        "reviewed": false
       },
       {
         "id": "prone-press",
         "zh": "全小俯卧撑",
         "en": "Prone Press-up",
         "purpose": "学习用手掌推撑完成俯卧伸展。",
-        "cues": [
-          "自然俯卧，双手放在肩部附近，手掌贴垫。",
-          "用双臂慢慢撑起上半身。颈部自然，肘伸到可耐受的幅度即可。",
-          "骨盆保持贴垫，腰背和臀部放松；短暂停留后缓慢放下。"
-        ],
         "animated": true,
         "reviewed": false
       }
@@ -71,13 +55,8 @@ const ACADEMY_EXERCISES = [
   {
     "id": "standing",
     "zh": "站立位腰椎伸展",
-    "en": "Standing Lumbar Extension",
+    "en": "Extension in Standing",
     "purpose": "学习站立时如何用双手支撑腰背完成小幅伸展。",
-    "cues": [
-      "双脚踩稳，双手扶在腰骶部。",
-      "让骨盆稍向前移，躯干慢慢向后伸展，视线随身体自然移动。",
-      "短暂停留，慢慢回到直立。"
-    ],
     "animated": true,
     "reviewed": false,
     "guided": true,
@@ -98,25 +77,15 @@ const ACADEMY_EXERCISES = [
         "zh": "屈膝仰卧",
         "en": "Hook-lying",
         "purpose": "认识仰卧时双足有支撑的体位。",
-        "cues": [
-          "仰卧，弯曲双膝，双脚平放垫上。",
-          "让头和上背有支撑，双腿放松，自然呼吸。"
-        ],
         "animated": true,
         "reviewed": false,
-        "still": true,
-        "parameters": "体位示意。停留时间待审核。"
+        "still": true
       },
       {
         "id": "flex-one",
         "zh": "单膝抱胸",
         "en": "Single Knee to Chest",
         "purpose": "学习单侧抬膝和放回。",
-        "cues": [
-          "屈膝仰卧，双足先踩稳。",
-          "双手抱住一侧膝部，慢慢向胸前靠近，另一脚留在垫上。",
-          "缓慢放下该腿，回到双足踩垫。"
-        ],
         "animated": true,
         "reviewed": false
       },
@@ -125,11 +94,6 @@ const ACADEMY_EXERCISES = [
         "zh": "双膝抱胸",
         "en": "Double Knee to Chest",
         "purpose": "学习双膝靠近胸前时的缓慢控制。",
-        "cues": [
-          "从屈膝仰卧开始，抬起双腿，双手分别扶住双膝。",
-          "慢慢将双膝带向胸前，肩和头保持放松。",
-          "短暂停留后放松，将双足缓慢放回垫上。"
-        ],
         "animated": true,
         "reviewed": false
       }
@@ -140,11 +104,6 @@ const ACADEMY_EXERCISES = [
     "zh": "坐位腰椎屈曲",
     "en": "Lumbar Flexion in Sitting",
     "purpose": "学习坐稳后前屈和回正。",
-    "cues": [
-      "坐在稳固的椅子上，双脚踩稳。",
-      "双手扶在膝下，慢慢让胸部靠近大腿。",
-      "在耐受范围内停下，慢慢坐直。"
-    ],
     "animated": true,
     "reviewed": false,
     "guided": true,
@@ -165,24 +124,14 @@ const ACADEMY_EXERCISES = [
         "zh": "仰卧位膝关节屈伸",
         "en": "Supine Knee Flexion and Extension",
         "purpose": "学习髋部稳定时的小幅屈伸膝。",
-        "cues": [
-          "仰卧，对侧屈膝、脚踩垫；双手托住活动侧大腿后方。",
-          "大腿保持稳定，小幅伸膝，再慢慢弯回。踝部放松。",
-          "出现腿痛放射或麻木加重时停止。"
-        ],
         "animated": true,
         "reviewed": false
       },
       {
         "id": "glide-ankle",
-        "zh": "伸膝位踝关节背屈与跖屈",
+        "zh": "仰卧伸膝位踝关节背屈与跖屈",
         "en": "Ankle Motion with Knee Supported",
         "purpose": "学习保持膝角度时怎样活动踝关节。",
-        "cues": [
-          "仰卧，对侧屈膝；双手托住活动侧大腿后方。",
-          "按专业指导把膝放在可耐受的伸膝位置，保持大腿和膝角度不动。",
-          "脚尖轻轻朝向自己，再指向远处，回到放松位置。"
-        ],
         "animated": true,
         "reviewed": false
       }
@@ -200,14 +149,9 @@ const ACADEMY_EXERCISES = [
     "units": [
       {
         "id": "glide-sit-basic",
-        "zh": "坐位屈伸膝与头部配合",
+        "zh": "坐位坐骨神经滑动",
         "en": "Seated Knee and Head Glide",
         "purpose": "分清头和膝的往返方向。",
-        "cues": [
-          "坐在稳固的高座面上，让双小腿自然下垂。",
-          "缓慢伸一侧膝，同时轻轻抬头；踝部保持放松。",
-          "屈膝返回时轻轻低头。腿部不适向下扩散时停止。"
-        ],
         "animated": true,
         "reviewed": false
       }
